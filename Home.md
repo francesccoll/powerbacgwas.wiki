@@ -20,7 +20,7 @@ Download the latest release from this github repository or clone it.
 * [tabix](https://github.com/samtools/tabix) version >= 1.9
 
 ### Python Modules
-* [cyvcf2] (https://github.com/brentp/cyvcf2) version >= 0.20.8
+* [cyvcf2](https://github.com/brentp/cyvcf2) version >= 0.20.8
 * scipy version >= 1.5.4
 * numpy version >= 1.19.4
 * pandas version >= 1.1.4
@@ -100,8 +100,19 @@ python3 ./scripts/ancestral_state_reconstruction.py --input_vcf_table ./data/efm
 python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table ./data/efm_clade.roary.pastml.csv --input_tree ./data/efm_clade.tree.annotated.nwk --output_table ./data/efm_clade.roary.ancestral.csv --output_steps ./data/efm_clade.roary.ancestral_steps.csv --processes 8
 ```
 
-The output file ending with _.ancestral.csv_ contains the ancestral state of each variant at all internal nodes in the phylogenetic tree, and the file ending with _.ancestral_steps.csv_ the number of independent acquisitions (degree of homoplasy).
+The output file ending with _.ancestral.csv_ contains the ancestral state of each variant at all internal nodes in the phylogenetic tree, and the file ending with _.ancestral_steps.csv_ the number of independent acquisitions (homoplasies).
 
+If a **burden test GWAS** is to be run, the number of independent variant acquisitions (homoplasies) must be additionally calculated at the region level (e.g. gene) using the script _calculate_changes_per_region.py_. This script uses, in turn, PastML script _calculate_changes.py_. First, clone the PastML GitHub directory into the working directory.
+
+```console
+git clone https://github.com/evolbioinfo/pastml
+```
+
+Second, run the script _calculate_changes_per_region.py_. Note that the PastML output table with VCF variants and their ancestral states produced by script _ancestral_state_reconstruction.py_ is used as one the required input files.
+
+```console
+python3 ./scripts/calculate_changes_per_region.py --pastml_output_table ./data/efm_clade.vcf.ancestral.csv --input_tree ./data/efm_clade.tree.annotated.nwk --regions_file $regions_file --processes 4 --calculate_changes_path $calculate_changes_path --output_steps $output_table --tmp_dir $tmp_dir
+```
 
 ## Running power calculations 
 
