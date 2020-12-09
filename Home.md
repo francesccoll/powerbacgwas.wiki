@@ -33,7 +33,9 @@ Download the latest release from this github repository or clone it.
 # Usage: steps
 
 ## Overview
-![PowerBacGWAS scripts](https://github.com/francesccoll/powerbacgwas/blob/main/images/pipeline_flowchart.v2.pdf)
+Input files, steps and scripts used to implement PowerBacGWAS pipeline:
+![PowerBacGWAS scripts](https://github.com/francesccoll/powerbacgwas/blob/main/images/pipeline_flowchart.wiki.png)
+
 
 ## Data pre-processing steps
 Three input files are needed to run the PowerBacGWAS pipeline:
@@ -43,9 +45,31 @@ Three input files are needed to run the PowerBacGWAS pipeline:
 
 These input files need to be pre-processed and re-formatted to make them compliant with PowerBacGWAS scripts.
 
-The format of the VCF file can be checked using the script prepare_vcf_file.py which will make sure multi-allelic sites are split, variant identifiers (ID VCF field) are included and genotypes (GT VCF field) are converted to haploid format.
+The dataset _efm_clade_ and associated files will be used to show how data pre-processing scripts are used.
 
+First, the format of the VCF file can be checked using the script _prepare_vcf_file.py_ which will make sure multi-allelic sites are split, variant identifiers (ID VCF field) are included and genotypes (GT VCF field) are converted to haploid format.
 
+`python3 ./scripts/prepare_vcf_file.py --input_vcf ./data/efm_clade.vcf.gz --output_vcf ./data/efm_clade.reformatted.vcf`
+
+The internal nodes of the phylogenetic tree need to be annotated, i.e. labelled with unique identifiers, using the script annotate_nodes_newick.pl.
+
+`perl ./scripts/annotate_nodes_newick.pl ./data/efm_clade.tree.nwk node outtree`
+
+`mv outtre ./data/efm_clade.tree.annotated.nwk`
+
+Because of the use of PastML tool in the pipeline, VCF and Roary-formatted files need be converted to a CSV file compatible with PastML (https://pastml.pasteur.fr/help) using _vcf_to_pastml_matrix.py_ and _roary_to_pastml_matrix.py_ scripts, respectively.
+
+`python3 ./scripts/vcf_to_pastml_matrix.py --input_vcf ./data/efm_clade.reformatted.vcf.gz --output_table ./data/efm_clade.vcf.pastml.csv`
+
+`gunzip ./data/efm_clade.roary.Rtab.gz`
+
+`python3 ./scripts/roary_to_pastml_matrix.py --gene_presence_absence ./data/efm_clade.roary.Rtab --input_format 2 --output_table ./data/efm_clade.roary.pastml.csv`
+
+Because of the use of PLINK tool in the pipeline, VCF and Roary-formatted files need be converted to PLINK binary PED files (https://www.cog-genomics.org/plink/2.0/input#bed) using the scripts _vcf_to_plink_files.py_ and _roary_to_plink_files.py_. PLINK input-formatted files are needed to run GCTA phenotype simulations.
+
+`python3 ./scripts/vcf_to_plink_files.py --input_vcf ./data/efm_clade.reformatted.vcf.gz --output_prefix ./data/efm_clade`
+
+`python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/efm_clade.roary.Rtab --input_format 2 --output_prefix ./data/efm_clade.roary`
 
 ## Ancestral state reconstruction
 
