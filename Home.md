@@ -4,7 +4,8 @@
 PowerBacGWAS consists of a set of python scripts that should work provided that all required dependencies below (both python modules and software) are installed in your local machine.
 
 Download the latest release from this github repository or clone it.
-git clone https://github.com/francesccoll/powerbacgwas/
+
+`git clone https://github.com/francesccoll/powerbacgwas/`
 
 ## Required dependencies
 
@@ -31,7 +32,20 @@ git clone https://github.com/francesccoll/powerbacgwas/
 
 # Usage: steps
 
-## Prepare input files
+## Overview
+
+
+## Data pre-processing steps
+Three input files are needed to run the PowerBacGWAS pipeline:
+* a multi-sample VCF file
+* a Roary-formatted pan-genome CSV file
+* a phylogenetic tree in Newick format
+
+These input files need to be pre-processed and re-formatted to make them compliant with PowerBacGWAS scripts.
+
+The format of the VCF file can be checked using the script prepare_vcf_file.py which will make sure multi-allelic sites are split, variant identifiers (ID VCF field) are included and genotypes (GT VCF field) are converted to haploid format.
+
+
 
 ## Ancestral state reconstruction
 
