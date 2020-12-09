@@ -111,7 +111,7 @@ git clone https://github.com/evolbioinfo/pastml
 Second, run the script _calculate_changes_per_region.py_. Note that the PastML output table with VCF variants and their ancestral states produced by script _ancestral_state_reconstruction.py_ is used as one the required input files.
 
 ```console
-python3 ./scripts/calculate_changes_per_region.py --pastml_output_table ./data/efm_clade.vcf.ancestral.csv --input_tree ./data/efm_clade.tree.annotated.nwk --regions_file $regions_file --processes 4 --calculate_changes_path $calculate_changes_path --output_steps $output_table --tmp_dir $tmp_dir
+python3 ./scripts/calculate_changes_per_region.py --pastml_output_table ./data/efm_clade.vcf.ancestral.csv --input_tree ./data/efm_clade.tree.annotated.nwk --regions_file ./data/efm_genes.csv --processes 4 --calculate_changes_path ./pastml/pastml/utilities/calculate_changes.py --output_steps ./data/efm_clade.vcf.genes.ancestral_steps.csv --tmp_dir tmp_dir
 ```
 
 ## Running power calculations 
