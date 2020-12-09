@@ -3,15 +3,11 @@
 # Installation
 PowerBacGWAS consists of a set of python scripts that should work provided that all required dependencies below (both python modules and software) are installed in your local machine.
 
-Download the latest release from this github repository or clone it.
-
-`git clone https://github.com/francesccoll/powerbacgwas/`
-
 ## Required dependencies
 
 ### Software
 * [Python3](https://www.python.org/) version >= 3.6.9
-* [pastml](https://github.com/evolbioinfo/pastml) version >= 1.9.20
+* [PastML](https://github.com/evolbioinfo/pastml) version >= 1.9.20
 * [plink](https://zzz.bwh.harvard.edu/plink/download.shtml) version >= PLINK v1.90b6.17 64-bit (28 Apr 2020)
 * [GCTA](https://cnsgenomics.com/software/gcta/#Download) version >= version 1.93.2
 * [pyseer](https://github.com/mgalardini/pyseer) version >= pyseer 1.3.7-dev
@@ -27,6 +23,23 @@ Download the latest release from this github repository or clone it.
 * PyVCF version >= 0.6.8
 
 ### From Source
+
+Download the latest release from this github repository or clone it.
+
+```console
+git clone https://github.com/francesccoll/powerbacgwas/
+```
+```console
+cd powerbacgwas/
+```
+
+As the pipeline uses scripts from [PastML](https://github.com/evolbioinfo/pastml) and [PySeer](https://github.com/mgalardini/pyseer), clone their GitHub directories into the downloaded _powerbacgwas_ folder:
+```console
+git clone https://github.com/evolbioinfo/pastml
+```
+```console
+git clone https://github.com/mgalardini/pyseer
+```
 
 ### Docker
 
@@ -102,11 +115,7 @@ python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table .
 
 The output file ending with _.ancestral.csv_ contains the ancestral state of each variant at all internal nodes in the phylogenetic tree, and the file ending with _.ancestral_steps.csv_ the number of independent acquisitions (homoplasies).
 
-If a **burden test GWAS** is to be run, the number of independent variant acquisitions (homoplasies) must be additionally calculated at the region level (e.g. gene) using the script _calculate_changes_per_region.py_. This script uses, in turn, PastML script _calculate_changes.py_. First, clone the PastML GitHub directory into the working directory.
-
-```console
-git clone https://github.com/evolbioinfo/pastml
-```
+If a **burden test GWAS** is to be run, the number of independent variant acquisitions (homoplasies) must be additionally calculated at the region level (e.g. gene) using the script _calculate_changes_per_region.py_. This script uses, in turn, PastML script _calculate_changes.py_.
 
 Second, run the script _calculate_changes_per_region.py_. Note that the PastML output table with VCF variants and their ancestral states produced by script _ancestral_state_reconstruction.py_ is used as one the required input files.
 
