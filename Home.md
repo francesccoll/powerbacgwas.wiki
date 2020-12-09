@@ -33,7 +33,7 @@ Download the latest release from this github repository or clone it.
 # Usage: steps
 
 ## Overview
-
+![PowerBacGWAS scripts](https://github.com/francesccoll/powerbacgwas/blob/main/images/pipeline_flowchart.v2.pdf)
 
 ## Data pre-processing steps
 Three input files are needed to run the PowerBacGWAS pipeline:
