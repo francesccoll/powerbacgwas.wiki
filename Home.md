@@ -49,29 +49,59 @@ The dataset _efm_clade_ and associated files will be used to show how data pre-p
 
 First, the format of the VCF file can be checked using the script _prepare_vcf_file.py_ which will make sure multi-allelic sites are split, variant identifiers (ID VCF field) are included and genotypes (GT VCF field) are converted to haploid format.
 
-`python3 ./scripts/prepare_vcf_file.py --input_vcf ./data/efm_clade.vcf.gz --output_vcf ./data/efm_clade.reformatted.vcf`
+```console
+python3 ./scripts/prepare_vcf_file.py --input_vcf ./data/efm_clade.vcf.gz --output_vcf ./data/efm_clade.reformatted.vcf
+```
 
 The internal nodes of the phylogenetic tree need to be annotated, i.e. labelled with unique identifiers, using the script annotate_nodes_newick.pl.
 
-`perl ./scripts/annotate_nodes_newick.pl ./data/efm_clade.tree.nwk node outtree`
+```console
+perl ./scripts/annotate_nodes_newick.pl ./data/efm_clade.tree.nwk node outtree
+```
 
-`mv outtre ./data/efm_clade.tree.annotated.nwk`
+```console
+mv outtre ./data/efm_clade.tree.annotated.nwk
+```
 
 Because of the use of PastML tool in the pipeline, VCF and Roary-formatted files need be converted to a CSV file compatible with PastML (https://pastml.pasteur.fr/help) using _vcf_to_pastml_matrix.py_ and _roary_to_pastml_matrix.py_ scripts, respectively.
 
-`python3 ./scripts/vcf_to_pastml_matrix.py --input_vcf ./data/efm_clade.reformatted.vcf.gz --output_table ./data/efm_clade.vcf.pastml.csv`
+```console
+python3 ./scripts/vcf_to_pastml_matrix.py --input_vcf ./data/efm_clade.reformatted.vcf.gz --output_table ./data/efm_clade.vcf.pastml.csv
+```
 
-`gunzip ./data/efm_clade.roary.Rtab.gz`
+```console
+gunzip ./data/efm_clade.roary.Rtab.gz
+```
 
-`python3 ./scripts/roary_to_pastml_matrix.py --gene_presence_absence ./data/efm_clade.roary.Rtab --input_format 2 --output_table ./data/efm_clade.roary.pastml.csv`
+```console
+python3 ./scripts/roary_to_pastml_matrix.py --gene_presence_absence ./data/efm_clade.roary.Rtab --input_format 2 --output_table ./data/efm_clade.roary.pastml.csv
+```
 
 Because of the use of PLINK tool in the pipeline, VCF and Roary-formatted files need be converted to PLINK binary PED files (https://www.cog-genomics.org/plink/2.0/input#bed) using the scripts _vcf_to_plink_files.py_ and _roary_to_plink_files.py_. PLINK input-formatted files are needed to run GCTA phenotype simulations.
 
-`python3 ./scripts/vcf_to_plink_files.py --input_vcf ./data/efm_clade.reformatted.vcf.gz --output_prefix ./data/efm_clade`
+```console
+python3 ./scripts/vcf_to_plink_files.py --input_vcf ./data/efm_clade.reformatted.vcf.gz --output_prefix ./data/efm_clade
+```
 
-`python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/efm_clade.roary.Rtab --input_format 2 --output_prefix ./data/efm_clade.roary`
+```console
+python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/efm_clade.roary.Rtab --input_format 2 --output_prefix ./data/efm_clade.roary
+```
 
 ## Ancestral state reconstruction
+One of the goals of the pipeline is to assess the power of detecting causal variants depending on their degree of homoplasy. Thus, the ancestral state of variants need to be reconstructed to count how many times they arose in the phylogeny. PowerBacGWAS uses PastML to infer the ancestral characters of VCF variants and genes using maximum parsimony. Because ancestral state reconstruction is computationally expensive but, at the same time it is applied independently to each variant, we sliced input variant files to parallelize this process using multi-processing.
+
+The wrapper scripts _ancestral_state_reconstruction.py_ and _ancestral_state_reconstruction_roary.py_ implement this step for VCF and Roary files, respectively.
+
+```console
+python3 ./scripts/ancestral_state_reconstruction.py --input_vcf_table ./data/efm_clade.vcf.pastml.csv --input_tree ./data/efm_clade.tree.annotated.nwk --output_table ./data/efm_clade.vcf.ancestral.csv --output_steps ./data/efm_clade.vcf.ancestral_steps.csv --processes 8
+```
+
+```console
+python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table ./data/efm_clade.roary.pastml.csv --input_tree ./data/efm_clade.tree.annotated.nwk --output_table ./data/efm_clade.roary.ancestral.csv --output_steps ./data/efm_clade.roary.ancestral_steps.csv --processes 8
+```
+
+The output file ending with _.ancestral.csv_ contains the ancestral state of each variant at all internal nodes in the phylogenetic tree, and the file ending with _.ancestral_steps.csv_ the number of independent acquisitions (degree of homoplasy).
+
 
 ## Running power calculations 
 
