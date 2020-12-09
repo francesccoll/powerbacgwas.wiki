@@ -43,7 +43,7 @@ git clone https://github.com/mgalardini/pyseer
 
 ### Docker
 
-> to be completed
+_to be completed_
 
 
 # Usage: steps
@@ -115,6 +115,8 @@ python3 ./scripts/ancestral_state_reconstruction.py --input_vcf_table ./data/efm
 ```console
 python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table ./data/efm_clade.roary.pastml.csv --input_tree ./data/efm_clade.tree.annotated.nwk --output_table ./data/efm_clade.roary.ancestral.csv --output_steps ./data/efm_clade.roary.ancestral_steps.csv --processes 8
 ```
+
+> NOTE: ancestral state reconstruction is a computationally expensive step, particularly for VCF files with large numbers of variants. The script _ancestral_state_reconstruction.py_ is expected to run for several hours for large VCF files.
 
 The output file ending with _.ancestral.csv_ contains the ancestral state of each variant at all internal nodes in the phylogenetic tree, and the file ending with _.ancestral_steps.csv_ the number of independent acquisitions (homoplasies).
 
