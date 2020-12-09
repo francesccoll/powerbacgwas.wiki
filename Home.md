@@ -128,7 +128,22 @@ Second, run the script _calculate_changes_per_region.py_. Note that the PastML o
 python3 ./scripts/calculate_changes_per_region.py --pastml_output_table ./data/efm_clade.vcf.ancestral.csv --input_tree ./data/efm_clade.tree.annotated.nwk --regions_file ./data/efm_genes.csv --processes 4 --calculate_changes_path ./pastml/pastml/utilities/calculate_changes.py --output_steps ./data/efm_clade.vcf.genes.ancestral_steps.csv --tmp_dir tmp_dir
 ```
 
-## Running power calculations 
+## Running power calculations: sub-sampling approach
+
+The sub-sampling approach uses a known genotype-phenotype relationship to conduct power calculations and is implemented for binary phenotypes. The scripts prepare_gwas_runs_subsampling.py and prepare_gwas_runs_subsampling_roary.py implement this approach for VCF variants and the pan-genome, respectively. 
+
+The followin input files are required:
+* A variant file (VCF or pan-genome)
+* A file with causal variants (a GCTA-formatted file with a list of variants IDs)
+* A Pyseer-formatted phenotype file, where the variants in the causal variants file are known to determine the trait in the phenotype file.
+* A parameters file specifying the range of allele frequencies, sample sizes and effect sizes to test.
+
+# Applied to the detection of a streptomycin resistance gene in _Enterococcus faecium_
+
+# Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
+
+
+## Running power calculations: phenotype simulation approach
 
 ### Individual variants GWAS
 
