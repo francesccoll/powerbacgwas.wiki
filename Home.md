@@ -3,7 +3,8 @@
 # Installation
 PowerBacGWAS consists of a set of python scripts that should work provided that all required dependencies below (both python modules and software) are installed in your local machine.
 
-To download 
+Download the latest release from this github repository or clone it.
+git clone https://github.com/francesccoll/powerbacgwas/
 
 ## Required dependencies
 
@@ -18,6 +19,26 @@ To download
 * [tabix](https://github.com/samtools/tabix) version >= 1.9
 
 ### Python Modules
+* [cyvcf2] (https://github.com/brentp/cyvcf2) version >= 0.20.8
+* scipy version >= 1.5.4
+* numpy version >= 1.19.4
+* pandas version >= 1.1.4
+* PyVCF version >= 0.6.8
 
+### From Source
 
+### Docker
 
+# Usage: steps
+
+## Prepare input files
+
+## Ancestral state reconstruction
+
+## Running power calculations 
+
+### Individual variants GWAS
+
+### Burden testing GWAS
+
+### Pan-genome GWAS
