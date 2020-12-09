@@ -138,9 +138,9 @@ The followin input files are required:
 * A Pyseer-formatted phenotype file, where the variants in the causal variants file are known to determine the trait in the phenotype file.
 * A parameters file specifying the range of allele frequencies, sample sizes and effect sizes to test.
 
-# Applied to the detection of a streptomycin resistance gene in _Enterococcus faecium_
+### Applied to the detection of a streptomycin resistance gene in _Enterococcus faecium_
 
-# Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
+### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
 
 
 ## Running power calculations: phenotype simulation approach
