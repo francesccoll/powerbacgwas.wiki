@@ -153,15 +153,21 @@ python3 ./scripts/prepare_gwas_runs_subsampling_roary.py --roary_table ./data/ef
 ```
 
 > NOTE: the parameters file must be formatted like the example below:
+
 > allele_frequency: 0.01,0.025,0.05,0.10,0.20,0.25
+
 > sample_size: 100,200,300,400,500,600,700
+
 > case_control_ratio: 0.5
+
 > effect_size: 1.5,5,10,100
+
 > simulation_repetitions: 10
 
 The script _prepare_gwas_runs_subsampling_roary.py_ will calculate the observed allele frequency and odds ratio of causal genes provided (--causal-loci), and will exit if the maximum allele frequency and effect sizes specified in the parameters file (--parameters_file) are greater than the observed ones.
 
 > Observed allele frequency: 0.3416557161629435
+
 > Causal variant odds ratio: 8986.25
 
 Two output files will be obtained:
