@@ -374,7 +374,21 @@ bash kpn_clade.gwas_runs.sh
 
 Once GWAS runs have completed, the script _process_gwas_runs.py_ is used to extract the LMM adjusted p-values of causal variants from Pyseer output files; and the R script _plot_gwas_runs_subsampling.R_ to plot the results.
 
+```console
+python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.gwas_runs.csv --variant_type v --output_dir ./output_dir/ --gwas_runs_out_table kpn_clade.gwas_runs.results.csv
+```
 
+And finally, plot the results:
+
+```console
+Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 6526 --output_plot kpn_clade.gwas_runs.results.plot.pdf
+```
+
+> NOTE: the genome-wide significance threshold is calculated using a Bonferroni correction, dividing the chosen significance level (default 0.05) by the number of independent tests. The number of independent tests (number of unique allele patterns) can be calculated using the command below:
+```console
+bcftools query -f '[%GT]\n' ./data/kpn_clade.reformatted.vcf | sort | uniq | wc -l
+    6526
+```
 
 ### Burden testing GWAS
 
