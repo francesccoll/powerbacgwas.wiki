@@ -427,8 +427,7 @@ python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.burden.gwa
 Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.burden.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 5404 --output_plot kpn_clade.gwas_runs.results.plot.pdf
 ```
 
-And the resulting plot:
-
-
+The resulting PowerBacGWAS plot can be seen below:
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.burden.gwas_runs.results.plot.png)
 
 ### Pan-genome GWAS
