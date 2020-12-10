@@ -265,6 +265,14 @@ The resulting PowerBacGWAS plot can be seen below:
 
 ## Running power calculations: phenotype simulation approach
 
+The phenotype simulation approach to conduct power calculations is implemented in the PowerBacGWAS toolkit for when a genotype-phenotype relationship is not known in the population, for both binary and quantitative phenotypes. In brief, this approach consists in sampling existing variants from pan-genome or VCF file meeting a predefined allele frequency and degree of homoplasy, to then simulate phenotypes from these variants with a pre-defined effect size and sample size. The wrapper scripts _prepare_gwas_runs.py_ and _prepare_gwas_runs_roary.py_ implement this approach for VCF variants and the pan-genome, respectively.
+
+We will use the dataset _kpn_clade_ (a collection of 1,193 _Klebsiella pneumoniae_ CC258 genomes) to show how PowerBacGWAS scripts should be applied.
+
+### Data pre-processing steps
+
+As done for the sub-sampling approach, input files (a multi-sample VCF file, a Roary-formatted pan-genome CSV file and a phylogenetic tree in Newick format) must be pre-processed and prepared beforehand (See the section XXX for details )
+
 ### Individual variants GWAS
 
 ### Burden testing GWAS
