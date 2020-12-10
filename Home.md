@@ -399,4 +399,36 @@ The resulting PowerBacGWAS plot can be seen below:
 
 ### Burden testing GWAS
 
+PowerBacGWAS can also be used to conduct power calculations for burden test GWAS, where VCF variants are aggregated within chromosomal regions (e.g. genes), and regions tested for association. Thus, we will be testing the power of detecting mutated genes, as opposed to individual mutations.
+
+The following input files are needed:
+* An input VCF file (previously re-formatted with _prepare_vcf_file.py_)
+* Simularity matrix used by Pyseer (created by Pyseer _phylogeny_distance.py_ script)
+* VCF PLINK-formatted files (created by _vcf_to_plink_files.py_)
+* A regions file
+* A file with number of homoplasies per region (created by _calculate_changes_per_region.py_)
+* And a parameters file
+
+The commands for the _kpn_clade_ dataset would be:
+
+```console
+python3 ./scripts/prepare_gwas_runs.py --input_vcf ./data/kpn_clade.reformatted.vcf --burden ./data/kpn_genes.csv --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade.burden --pastml_steps_file ./data/kpn_clade.vcf.genes.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade
+```
+
+```console
+bash kpn_clade.burden.gwas_runs.sh
+```
+
+```console
+python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.burden.gwas_runs.csv --variant_type b --output_dir ./output_dir/ --gwas_runs_out_table kpn_clade.burden.gwas_runs.results.csv
+```
+
+```console
+Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.burden.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 5404 --output_plot kpn_clade.gwas_runs.results.plot.pdf
+```
+
+And the resulting plot:
+
+
+
 ### Pan-genome GWAS
