@@ -197,6 +197,7 @@ cat ./data/efm_clade.roary.Rtab | cut -f2- | sed 1d | sort | uniq | wc -l
 
 The resulting PowerBacGWAS plot can be seen below:
 ![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/efm_clade.streptomycin.gwas_runs.results.plot.png)
+PowerBacGWAS plots like the one above are the final output of the pipeline. They show the sample sizes required to detect causal genes of different frequencies and effect sizes. The y-axis shows the -log10 of the p-value of causal genes (as in Manhattan plots), adjusted for population structure. The black and dotted horizontal line shows the Bonferroni-corrected genome-wide significance threshold. Sample sizes are represented in the x-axis. Data points represent the average p-value across replicates (_simulation_repetitions_). The colour of lines denotes different allele frequencies whereas point shapes effect sizes in odds ratio units. A combination of allele frequency and effect size is considered powered enough to detect a causal variant if the strength of association of such variant is above the genome-wide significance threshold.
 
 
 ### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
