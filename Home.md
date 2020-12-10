@@ -178,7 +178,7 @@ The next step consists in running the bash script with GWAS runs:
 bash efm_clade.streptomycin.gwas_runs.sh
 ```
 
-> NOTE: the _prepare_gwas_runs_subsampling_roary.py_ _--job_submission_command_ option allows you to include a job submission command (e.g. _bsub ..._) in _.gwas_runs.sh_ bash script to submit each GWAS run as a seperate job. Using the string 'job_id' in this argument (e.g. 'bsub -q normal -J job_id -o job_id.out -e job_id.err') will assign a unique identifier (combination_id) to each job.
+> NOTE: the option _--job_submission_command_ in script _prepare_gwas_runs_subsampling_roary.py_ allows you to include a job submission command (e.g. 'bsub -q normal -J job_id -o job_id.out -e job_id.err') in _.gwas_runs.sh_ bash script to submit each GWAS run as a seperate job. Using the string 'job_id' in this argument (as shown in the example) will assign a unique identifier (combination_id) to each job.
 
 Once GWAS runs have completed, the script _process_gwas_runs.py_ is used to extract the LMM adjusted p-values of causal variants from Pyseer output files; and the R script _plot_gwas_runs_subsampling.R_ to plot the results.
 
@@ -194,6 +194,9 @@ Rscript ./scripts/plot_gwas_runs_subsampling.R --input_table efm_clade.streptomy
 ```console
 cat ./data/efm_clade.roary.Rtab | cut -f2- | sed 1d | sort | uniq | wc -l
 ```
+
+The resulting PowerBacGWAS plot can be seen below:
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/efm_clade.streptomycin.gwas_runs.results.plot.png)
 
 
 ### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
