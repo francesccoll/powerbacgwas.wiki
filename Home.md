@@ -154,28 +154,51 @@ python3 ./scripts/prepare_gwas_runs_subsampling_roary.py --roary_table ./data/ef
 
 > NOTE: the parameters file must be formatted like the example below:
 
-> allele_frequency: 0.01,0.025,0.05,0.10,0.20,0.25
-
-> sample_size: 100,200,300,400,500,600,700
-
-> case_control_ratio: 0.5
-
-> effect_size: 1.5,5,10,100
-
-> simulation_repetitions: 10
-
+```text
+allele_frequency: 0.01,0.025,0.05,0.10,0.20,0.25
+sample_size: 100,200,300,400,500,600,700
+case_control_ratio: 0.5
+effect_size: 1.5,5,10,100
+simulation_repetitions: 10
+```
 The script _prepare_gwas_runs_subsampling_roary.py_ will calculate the observed allele frequency and odds ratio of causal genes provided (--causal-loci), and will exit if the maximum allele frequency and effect sizes specified in the parameters file (--parameters_file) are greater than the observed ones.
 
-> Observed allele frequency: 0.3416557161629435
-
-> Causal variant odds ratio: 8986.25
+```text
+Observed allele frequency: 0.3416557161629435
+Causal variant odds ratio: 8986.25
+```
 
 Two output files will be obtained:
 * a bash script with GWAS runs (as many as sub-samples) ending with _.gwas_runs.sh_ (e.g. _efm_clade.streptomycin.gwas_runs.sh_)
 * a CSV file ending with _.gwas_runs.csv_ with all parameter combinations used (e.g. _efm_clade.streptomycin.gwas_runs.csv_)
 
+The next step consists in running the bash script with GWAS runs:
+
+```console
+bash efm_clade.streptomycin.gwas_runs.sh
+```
+
+> NOTE: the _prepare_gwas_runs_subsampling_roary.py_ _--job_submission_command_ option allows you to include a job submission command (e.g. _bsub ..._) in _.gwas_runs.sh_ bash script to submit each GWAS run as a seperate job. Using the string 'job_id' in this argument (e.g. 'bsub -q normal -J job_id -o job_id.out -e job_id.err') will assign a unique identifier (combination_id) to each job.
+
+Once GWAS runs have completed, the script _process_gwas_runs.py_ is used to extract the LMM adjusted p-values of causal variants from Pyseer output files; and the R script _plot_gwas_runs_subsampling.R_ to plot the results.
+
+```console
+python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table efm_clade.streptomycin.gwas_runs.csv --variant_type r --causal-loci ./data/efm_clade.streptomycin_causal_loci.txt --output_dir ./output_dir/ --gwas_runs_out_table efm_clade.streptomycin.gwas_runs.results.csv
+```
+
+```console
+Rscript ./scripts/plot_gwas_runs_subsampling.R --input_table efm_clade.streptomycin.gwas_runs.results.csv --parameters_file ./data/efm_clade.subsampling_parameters.txt --variants_tested 4868 --significance_level 0.05 --output_plot efm_clade.streptomycin.gwas_runs.results.plot.pdf
+```
+
+> NOTE: the genome-wide significance threshold is calculated using a Bonferroni correction, dividing the chosen significance level (default 0.05) by the number of independent tests. The number of independent tests (number of unique gene presence/absence patterns) can be calculated using the command below:
+```console
+cat ./data/efm_clade.roary.Rtab | cut -f2- | sed 1d | sort | uniq | wc -l
+```
+
 
 ### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
+
+
 
 
 ## Running power calculations: phenotype simulation approach
