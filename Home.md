@@ -271,7 +271,7 @@ We will use the dataset _kpn_clade_ (a collection of 1,193 _Klebsiella pneumonia
 
 ### Data pre-processing steps
 
-As done for the sub-sampling approach, input files (a multi-sample VCF file, a Roary-formatted pan-genome CSV file and a phylogenetic tree in Newick format) must be pre-processed and prepared beforehand (See the section [Data pre-processing steps](## Data pre-processing steps) for details).
+As done for the sub-sampling approach, input files (a multi-sample VCF file, a Roary-formatted pan-genome CSV file and a phylogenetic tree in Newick format) must be pre-processed and prepared beforehand (See the section [Data pre-processing steps](##Data pre-processing steps) for details).
 
 ### Individual variants GWAS
 
