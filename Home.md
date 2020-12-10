@@ -161,6 +161,7 @@ case_control_ratio: 0.5
 effect_size: 1.5,5,10,100
 simulation_repetitions: 10
 ```
+
 The script _prepare_gwas_runs_subsampling_roary.py_ will calculate the observed allele frequency and odds ratio of causal genes provided (--causal-loci), and will exit if the maximum allele frequency and effect sizes specified in the parameters file (--parameters_file) are greater than the observed ones.
 
 ```text
@@ -202,7 +203,64 @@ PowerBacGWAS plots like the one above are the final output of the pipeline. They
 
 ### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
 
+We will apply the PowerBacGWAS sub-sampling approach to the detection of _katG_ isoniazid resistance conferring mutation in _Mycobacterium tuberculosis_. As done before, the PySeer script _phylogeny_distance.py_ needs to be run to extract the patristic distances from the phylogeny that PySeer will use to run the Linear Mixed Model (LMM).
 
+```console
+python3 ./pyseer/scripts/phylogeny_distance.py --calc-C ./data/mtb_clade.tree.annotated.nwk > ./data/mtb_clade.tree_distances.csv
+```
+
+As drug resistance in _Mycobacterium tuberculosis_ is caused by the acquisition of mutations, the VCF branch of the pipeline (i.e. script _prepare_gwas_runs_subsampling.py_) will be used. By specifying the option _--burden_, and providing a regions file (_mtb_genes.csv_), mutations will be grouped by region (gene) for burden testing. Thus, we will be testing the power of detecting mutated genes, as opposed to individual mutations.
+
+```console
+python3 ./scripts/prepare_gwas_runs_subsampling.py --input_vcf ./data/mtb_clade.vcf.gz --similarity ./data/mtb_clade.tree_distances.csv --parameters_file ./data/mtb_clade.subsampling_parameters.txt --causal-loci ./data/mtb_clade.isoniazid_causal_mutations.txt --phenotype ./data/mtb_clade.isoniazid_phenotype.phen --burden ./data/mtb_genes.csv --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --output_dir output_dir --output_prefix mtb_clade.isoniazid
+```
+
+> NOTE: the parameters file (_mtb_clade.subsampling_parameters.txt_) is formatted like the example shown before, but a different range of parameters:
+
+```text
+allele_frequency: 0.01,0.025,0.05,0.10,0.12
+sample_size: 100,200,300,400,500,600,700,800,900,1000
+case_control_ratio: 0.5
+effect_size: 1.5,5,10,100,160
+simulation_repetitions: 10
+```
+
+The script _prepare_gwas_runs_subsampling.py_ will calculate the observed allele frequency and odds ratio of the causal gene (--causal-loci), and will exit if the maximum allele frequency and effect sizes specified in the parameters file (--parameters_file) are greater than the observed ones.
+
+```text
+Observed allele frequency: 0.12906057945566285
+Causal variant odds ratio: 163.60296296296298
+```
+
+Two output files will be obtained:
+* a bash script with GWAS runs (as many as sub-samples) ending with _.gwas_runs.sh_ (e.g. _mtb_clade.isoniazid.gwas_runs.sh_)
+* a CSV file ending with _.gwas_runs.csv_ with all parameter combinations used (e.g. _mtb_clade.isoniazid.gwas_runs.csv_)
+
+The next step consists in running the bash script with GWAS runs:
+
+```console
+bash mtb_clade.isoniazid.gwas_runs.sh
+```
+
+Once GWAS runs have completed, the script _process_gwas_runs.py_ is used to extract the LMM adjusted p-values of causal variants from Pyseer output files; and the R script _plot_gwas_runs_subsampling.R_ to plot the results.
+
+```console
+python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table mtb_clade.isoniazid.gwas_runs.csv --variant_type b --causal-loci ./data/mtb_clade.isoniazid_causal_mutations.txt --output_dir ./output_dir/ --gwas_runs_out_table mtb_clade.isoniazid.gwas_runs.results.csv
+```
+
+```console
+Rscript ./scripts/plot_gwas_runs_subsampling.R --input_table mtb_clade.isoniazid.gwas_runs.results.csv --parameters_file ./data/mtb_clade.subsampling_parameters.txt --variants_tested 3978 --significance_level 0.05 --output_plot mtb_clade.isoniazid.gwas_runs.results.plot.pdf
+```
+
+> NOTE: The number of independent tests, used to calculate the Bonferroni corrected genome-wide significance threshold, used here is the total number of genes in the regions file (mtb_genes.csv)
+
+```console
+wc -l ./data/mtb_genes.csv
+    3978 ./data/mtb_genes.csv
+```
+
+The resulting PowerBacGWAS plot can be seen below:
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/mtb_clade.isoniazid.gwas_runs.results.plot.png)
 
 
 ## Running power calculations: phenotype simulation approach
