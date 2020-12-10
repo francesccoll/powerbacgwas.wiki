@@ -353,9 +353,13 @@ simulation_repetitions: 5
 ```
 
 > NOTES on editing this parameters file above:
+
 > Select a single wide range of homoplasy steps (e.g. 'homoplasy_steps_from: 0' and 'homoplasy_steps_to: 1000' to disable selection of variants by degree of homoplasy.
+
 > Some parameters are indicated with ranges (defined from parameter_from to parameter_to) as it is more likely to find variants (e.g. SNPs) whose parameter values fall within a range (e.g. allele frequency) than having a specific value.
+
 > The pipeline allows to vary the effect sizes of causal variants or their heritability, but not both. If multiple values of effect_size_from/effect_size_to and heritability are used, the script prepare_gwas_runs.py will exit with an error.
+
 > The units of effect_size must be specified as odds ratio (where 0 to 1 indicate negative association, 1 no association, and > 1 positive association). When GCTA is used, they will be converted to beta units where beta=log(OR)
 
 The wrapper script _prepare_gwas_runs.py_ will reads a VCF file and randomly sample the chosen number of causal variants that meet the indicated combinations allele frequency and homoplasy level. The script outputs the list of variant IDs along with their chosen effect size in a GCTA-compliant format. The number of times this variant sampling step is repeated can be chosen in the parameters file (_sampling_repetitions_). The number of times phenotypes are simulated from sampled variants can also be chosen (_simulation_repetitions_). The output of the phenotype simulation step is a Pyseer-compliant phenotype file for each parameter combination. Finally, the wrapper script _prepare_gwas_runs.py_ will output a bash script with as many GWAS runs, and a CSV file with as many lines, as parameter combinations.
@@ -389,6 +393,9 @@ Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.gwas_runs.results.csv
 bcftools query -f '[%GT]\n' ./data/kpn_clade.reformatted.vcf | sort | uniq | wc -l
     6526
 ```
+
+The resulting PowerBacGWAS plot can be seen below:
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.gwas_runs.results.plot.png)
 
 ### Burden testing GWAS
 
