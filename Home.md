@@ -271,7 +271,55 @@ We will use the dataset _kpn_clade_ (a collection of 1,193 _Klebsiella pneumonia
 
 ### Data pre-processing steps
 
-As done for the sub-sampling approach, input files (a multi-sample VCF file, a Roary-formatted pan-genome CSV file and a phylogenetic tree in Newick format) must be pre-processed and prepared beforehand (See the section [Data pre-processing steps](https://github.com/francesccoll/powerbacgwas/wiki#data-pre-processing-steps) for details).
+As done for the sub-sampling approach, input files (a multi-sample VCF file, a Roary-formatted pan-genome CSV file and a phylogenetic tree in Newick format) must be pre-processed and prepared beforehand (See the section [Data pre-processing steps](https://github.com/francesccoll/powerbacgwas/wiki#data-pre-processing-steps) for details). See commands for the dataset _kpn_clade_ below:
+
+```console
+python3 ./scripts/prepare_vcf_file.py --input_vcf ./data/kpn_clade.vcf.gz --output_vcf ./data/kpn_clade.reformatted.vcf
+```
+
+```console
+perl ./scripts/annotate_nodes_newick.pl ./data/kpn_clade.tree.nwk node outtree
+```
+
+```console
+mv outtre ./data/kpn_clade.tree.annotated.nwk
+```
+
+```console
+python3 ./scripts/vcf_to_pastml_matrix.py --input_vcf ./data/kpn_clade.reformatted.vcf.gz --output_table ./data/kpn_clade.vcf.pastml.csv
+```
+
+```console
+gunzip ./data/kpn_clade.roary.Rtab.gz
+```
+
+```console
+python3 ./scripts/roary_to_pastml_matrix.py --gene_presence_absence ./data/kpn_clade.roary.Rtab --input_format 2 --output_table ./data/kpn_clade.roary.pastml.csv
+```
+
+```console
+python3 ./scripts/vcf_to_plink_files.py --input_vcf ./data/kpn_clade.reformatted.vcf.gz --output_prefix ./data/kpn_clade
+```
+
+```console
+python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/kpn_clade.roary.Rtab --input_format 2 --output_prefix ./data/kpn_clade.roary
+```
+
+### Ancestral state reconstruction
+
+See the section [Ancestral state reconstruction](https://github.com/francesccoll/powerbacgwas/wiki#data-pre-processing-steps) for details). See commands for the dataset _kpn_clade_ below:
+
+```console
+python3 ./scripts/ancestral_state_reconstruction.py --input_vcf_table ./data/kpn_clade.vcf.pastml.csv --input_tree ./data/kpn_clade.tree.annotated.nwk --output_table ./data/kpn_clade.vcf.ancestral.csv --output_steps ./data/kpn_clade.vcf.ancestral_steps.csv --processes 8
+```
+
+```console
+python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table ./data/kpn_clade.roary.pastml.csv --input_tree ./data/kpn_clade.tree.annotated.nwk --output_table ./data/kpn_clade.roary.ancestral.csv --output_steps ./data/kpn_clade.roary.ancestral_steps.csv --processes 8
+```
+
+```console
+python3 ./scripts/calculate_changes_per_region.py --pastml_output_table ./data/kpn_clade.vcf.ancestral.csv --input_tree ./data/kpn_clade.tree.annotated.nwk --regions_file ./data/efm_genes.csv --processes 4 --calculate_changes_path ./pastml/pastml/utilities/calculate_changes.py --output_steps ./data/kpn_clade.vcf.genes.ancestral_steps.csv --tmp_dir tmp_dir
+```
 
 ### Individual variants GWAS
 
