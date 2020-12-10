@@ -412,7 +412,7 @@ The following input files are needed:
 The commands for the _kpn_clade_ dataset would be:
 
 ```console
-python3 ./scripts/prepare_gwas_runs.py --input_vcf ./data/kpn_clade.reformatted.vcf --burden ./data/kpn_genes.csv --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade.burden --pastml_steps_file ./data/kpn_clade.vcf.genes.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade
+python3 ./scripts/prepare_gwas_runs.py --input_vcf ./data/kpn_clade.reformatted.vcf --burden ./data/kpn_genes.csv --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade --pastml_steps_file ./data/kpn_clade.vcf.genes.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade.burden
 ```
 
 ```console
@@ -424,10 +424,50 @@ python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.burden.gwa
 ```
 
 ```console
-Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.burden.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 5404 --output_plot kpn_clade.gwas_runs.results.plot.pdf
+Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.burden.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 5404 --output_plot kpn_clade.burden.gwas_runs.results.plot.pdf
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
 ![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.burden.gwas_runs.results.plot.png)
 
 ### Pan-genome GWAS
+
+PowerBacGWAS also supports power calculations for pan-genome GWAS. The following input files are needed:
+* A Roary presence/absence file
+* Simularity matrix used by Pyseer (created by Pyseer _phylogeny_distance.py_ script)
+* A PLINK-formatted version of Roary table (created by _roary_to_plink_files.py_)
+* A file with number of homoplasies per gene (created by _ancestral_state_reconstruction_roary.py_)
+* And a parameters file
+
+The commands for the _kpn_clade_ dataset would be:
+
+```console
+python3 ./scripts/prepare_gwas_runs_roary.py --roary_table ./data/kpn_clade.roary.Rtab --input_format 2 --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade.roary --pastml_steps_file ./data/kpn_clade.roary.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade.roary
+```
+
+```console
+bash kpn_clade.roary.gwas_runs.sh
+```
+
+```console
+python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.roary.gwas_runs.csv --variant_type r --output_dir ./output_dir/ --gwas_runs_out_table kpn_clade.roary.gwas_runs.results.csv
+```
+
+```console
+Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.roary.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 12034 --output_plot kpn_clade.roary.gwas_runs.results.plot.pdf
+```
+
+> NOTE: The number of independent tests (number of unique gene presence/absence patterns) can be calculated using the command below:
+```console
+cat ./data/kpn_clade.roary.Rtab | cut -f2- | sed 1d | sort | uniq | wc -l
+   12034
+```
+
+The resulting PowerBacGWAS plot can be seen below:
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.roary.gwas_runs.results.plot.png)
+
+
+
+
+
+
