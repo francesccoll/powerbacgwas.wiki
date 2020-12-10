@@ -307,7 +307,7 @@ python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/kpn_cla
 
 ### Ancestral state reconstruction
 
-See the section [Ancestral state reconstruction](https://github.com/francesccoll/powerbacgwas/wiki#data-pre-processing-steps) for details). See commands for the dataset _kpn_clade_ below:
+See the section [Ancestral state reconstruction](https://github.com/francesccoll/powerbacgwas/wiki#ancestral-state-reconstruction) for details). See commands for the dataset _kpn_clade_ below:
 
 ```console
 python3 ./scripts/ancestral_state_reconstruction.py --input_vcf_table ./data/kpn_clade.vcf.pastml.csv --input_tree ./data/kpn_clade.tree.annotated.nwk --output_table ./data/kpn_clade.vcf.ancestral.csv --output_steps ./data/kpn_clade.vcf.ancestral_steps.csv --processes 8
@@ -318,10 +318,63 @@ python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table .
 ```
 
 ```console
-python3 ./scripts/calculate_changes_per_region.py --pastml_output_table ./data/kpn_clade.vcf.ancestral.csv --input_tree ./data/kpn_clade.tree.annotated.nwk --regions_file ./data/efm_genes.csv --processes 4 --calculate_changes_path ./pastml/pastml/utilities/calculate_changes.py --output_steps ./data/kpn_clade.vcf.genes.ancestral_steps.csv --tmp_dir tmp_dir
+python3 ./scripts/calculate_changes_per_region.py --pastml_output_table ./data/kpn_clade.vcf.ancestral.csv --input_tree ./data/kpn_clade.tree.annotated.nwk --regions_file ./data/kpn_genes.csv --processes 4 --calculate_changes_path ./pastml/pastml/utilities/calculate_changes.py --output_steps ./data/kpn_clade.vcf.genes.ancestral_steps.csv --tmp_dir tmp_dir
+```
+
+```console
+python3 ./pyseer/scripts/phylogeny_distance.py --calc-C ./data/kpn_clade.tree.annotated.nwk > ./data/kpn_clade.tree_distances.csv
 ```
 
 ### Individual variants GWAS
+
+The following files are needed to run PowerBacGWAS for VCF files:
+* An input VCF file (previously re-formatted with _prepare_vcf_file.py_)
+* Simularity matrix used by Pyseer (created by Pyseer _phylogeny_distance.py_ script)
+* VCF PLINK-formatted files (created by _vcf_to_plink_files.py_)
+* A file with number of homoplasies per variant (created by _ancestral_state_reconstruction.py_)
+* And a parameters file
+
+The format and content of the parameters file must be like the one below.
+
+```text
+allele_frequency_from: 0.00,0.020,0.035,0.08,0.23
+allele_frequency_to: 0.01,0.030,0.065,0.12,0.27
+homoplasy_steps_from: 0
+homoplasy_steps_to: 1000
+number_causal_variants: 1
+sampling_repetitions: 10
+
+sample_size: 100,200,300,400,500,600,700,800,900,1000,1100,1200
+case_control_ratio: 0.5
+effect_size: 1.5,5,10,100
+heritability: 0.5
+prevalence: 0.5
+simulation_repetitions: 5
+```
+
+> NOTES on editing this parameters file above:
+> Select a single wide range of homoplasy steps (e.g. 'homoplasy_steps_from: 0' and 'homoplasy_steps_to: 1000' to disable selection of variants by degree of homoplasy.
+> Some parameters are indicated with ranges (defined from parameter_from to parameter_to) as it is more likely to find variants (e.g. SNPs) whose parameter values fall within a range (e.g. allele frequency) than having a specific value.
+> The pipeline allows to vary the effect sizes of causal variants or their heritability, but not both. If multiple values of effect_size_from/effect_size_to and heritability are used, the script prepare_gwas_runs.py will exit with an error.
+> The units of effect_size must be specified as odds ratio (where 0 to 1 indicate negative association, 1 no association, and > 1 positive association). When GCTA is used, they will be converted to beta units where beta=log(OR)
+
+The wrapper script _prepare_gwas_runs.py_ will reads a VCF file and randomly sample the chosen number of causal variants that meet the indicated combinations allele frequency and homoplasy level. The script outputs the list of variant IDs along with their chosen effect size in a GCTA-compliant format. The number of times this variant sampling step is repeated can be chosen in the parameters file (_sampling_repetitions_). The number of times phenotypes are simulated from sampled variants can also be chosen (_simulation_repetitions_). The output of the phenotype simulation step is a Pyseer-compliant phenotype file for each parameter combination. Finally, the wrapper script _prepare_gwas_runs.py_ will output a bash script with as many GWAS runs, and a CSV file with as many lines, as parameter combinations.
+
+```console
+python3 ./scripts/prepare_gwas_runs.py --input_vcf ./data/kpn_clade.reformatted.vcf --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade --pastml_steps_file ./data/kpn_clade.vcf.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade
+```
+
+> NOTE: the option _--job_submission_command_ in _prepare_gwas_runs.py_ allows you to include a job submission command (e.g. 'bsub -q normal -J job_id -o job_id.out -e job_id.err') in _.gwas_runs.sh_ bash script to submit each GWAS run as a seperate job. Using the string 'job_id' in this argument (as shown in the example) will assign a unique identifier (combination_id) to each job.
+
+Next, run the output bash script:
+
+```console
+bash kpn_clade.gwas_runs.sh
+```
+
+Once GWAS runs have completed, the script _process_gwas_runs.py_ is used to extract the LMM adjusted p-values of causal variants from Pyseer output files; and the R script _plot_gwas_runs_subsampling.R_ to plot the results.
+
+
 
 ### Burden testing GWAS
 
