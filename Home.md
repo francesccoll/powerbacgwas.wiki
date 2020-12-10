@@ -130,7 +130,7 @@ python3 ./scripts/calculate_changes_per_region.py --pastml_output_table ./data/e
 
 ## Running power calculations: sub-sampling approach
 
-The sub-sampling approach uses a known genotype-phenotype relationship to conduct power calculations and is implemented for binary phenotypes. The scripts prepare_gwas_runs_subsampling.py and prepare_gwas_runs_subsampling_roary.py implement this approach for VCF variants and the pan-genome, respectively. 
+The sub-sampling approach uses a known genotype-phenotype relationship to conduct power calculations and is implemented for binary phenotypes. The scripts _prepare_gwas_runs_subsampling.py_ and _prepare_gwas_runs_subsampling_roary.py_ implement this approach for VCF variants and the pan-genome, respectively. 
 
 The followin input files are required:
 * A variant file (VCF or pan-genome)
@@ -139,6 +139,35 @@ The followin input files are required:
 * A parameters file specifying the range of allele frequencies, sample sizes and effect sizes to test.
 
 ### Applied to the detection of a streptomycin resistance gene in _Enterococcus faecium_
+
+We will apply the PowerBacGWAS sub-sampling approach to the detection of a streptomycin resistance gene in _Enterococcus faecium_. First, the PySeer script _phylogeny_distance.py_ needs to be run to extract the patristic distances from the phylogeny that PySeer will use to run the Linear Mixed Model (LMM).
+
+```console
+python3 ./pyseer/scripts/phylogeny_distance.py --calc-C ./data/efm_clade.tree.annotated.nwk > ./data/efm_clade.tree_distances.csv
+```
+
+As streptomycin resistance in _Enterococcus faecium_ is caused by the acquisition of the _ant(6)-Ia/aad(6)_ gene (annotated as _aadE_ in the pan-genome file), the pan-genome branch of the pipeline (i.e. script _prepare_gwas_runs_subsampling_roary.py_) will be used: 
+
+```console
+python3 ./scripts/prepare_gwas_runs_subsampling_roary.py --roary_table ./data/efm_clade.roary.Rtab --input_format 2 --similarity ./data/efm_clade.tree_distances.csv --parameters_file ./data/efm_clade.subsampling_parameters.txt --causal-loci ./data/efm_clade.streptomycin_causal_loci.txt --phenotype ./data/efm_clade.streptomycin_phenotype.phen --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --output_dir output_dir --output_prefix efm_clade.streptomycin
+```
+
+> NOTE: the parameters file must be formatted like the example below:
+> allele_frequency: 0.01,0.025,0.05,0.10,0.20,0.25
+> sample_size: 100,200,300,400,500,600,700
+> case_control_ratio: 0.5
+> effect_size: 1.5,5,10,100
+> simulation_repetitions: 10
+
+The script _prepare_gwas_runs_subsampling_roary.py_ will calculate the observed allele frequency and odds ratio of causal genes provided (--causal-loci), and will exit if the maximum allele frequency and effect sizes specified in the parameters file (--parameters_file) are greater than the observed ones.
+
+> Observed allele frequency: 0.3416557161629435
+> Causal variant odds ratio: 8986.25
+
+Two output files will be obtained:
+* a bash script with GWAS runs (as many as sub-samples) ending with _.gwas_runs.sh_ (e.g. _efm_clade.streptomycin.gwas_runs.sh_)
+* a CSV file ending with _.gwas_runs.csv_ with all parameter combinations used (e.g. _efm_clade.streptomycin.gwas_runs.csv_)
+
 
 ### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
 
