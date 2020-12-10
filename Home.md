@@ -245,7 +245,7 @@ bash mtb_clade.isoniazid.gwas_runs.sh
 Once GWAS runs have completed, the script _process_gwas_runs.py_ is used to extract the LMM adjusted p-values of causal variants from Pyseer output files; and the R script _plot_gwas_runs_subsampling.R_ to plot the results.
 
 ```console
-python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table mtb_clade.isoniazid.gwas_runs.csv --variant_type b --causal-loci ./data/mtb_clade.isoniazid_causal_mutations.txt --output_dir ./output_dir/ --gwas_runs_out_table mtb_clade.isoniazid.gwas_runs.results.csv
+python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table mtb_clade.isoniazid.gwas_runs.csv --variant_type b --causal-loci ./data/mtb_clade.isoniazid_causal_loci.txt --output_dir ./output_dir/ --gwas_runs_out_table mtb_clade.isoniazid.gwas_runs.results.csv
 ```
 
 ```console
