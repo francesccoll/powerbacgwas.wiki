@@ -372,7 +372,7 @@ Next, run the output bash script:
 bash kpn_clade.gwas_runs.sh
 ```
 
-Once GWAS runs have completed, the script _process_gwas_runs.py_ is used to extract the LMM adjusted p-values of causal variants from Pyseer output files; and the R script _plot_gwas_runs_subsampling.R_ to plot the results.
+Once GWAS runs have completed, the script _process_gwas_runs.py_ is used to extract the LMM adjusted p-values of causal variants from Pyseer output files.
 
 ```console
 python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.gwas_runs.csv --variant_type v --output_dir ./output_dir/ --gwas_runs_out_table kpn_clade.gwas_runs.results.csv
