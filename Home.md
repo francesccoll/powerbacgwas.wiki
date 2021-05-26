@@ -166,7 +166,7 @@ python3 ./pyseer/scripts/phylogeny_distance.py --calc-C ./data/mtb_clade.tree.an
 As drug resistance in _Mycobacterium tuberculosis_ is caused by the acquisition of mutations, the VCF branch of the pipeline (i.e. script _prepare_gwas_runs_subsampling.py_) will be used. By specifying the option _--burden_, and providing a regions file (_mtb_genes.csv_), mutations will be grouped by region (gene) for burden testing. Thus, we will be testing the power of detecting mutated genes, as opposed to individual mutations.
 
 ```console
-python3 ./scripts/prepare_gwas_runs_subsampling.py --input_vcf ./data/mtb_clade.vcf.gz --similarity ./data/mtb_clade.tree_distances.csv --parameters_file ./data/mtb_clade.subsampling_parameters.txt --causal-loci ./data/mtb_clade.isoniazid_causal_mutations.txt --phenotype ./data/mtb_clade.isoniazid_phenotype.phen --burden ./data/mtb_genes.csv --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --output_dir output_dir --output_prefix mtb_clade.isoniazid
+python3 ./scripts/prepare_gwas_runs_subsampling.py --input_vcf ./data/mtb_clade.reformatted.vcf --similarity ./data/mtb_clade.tree_distances.csv --parameters_file ./data/mtb_clade.subsampling_parameters.txt --causal-loci ./data/mtb_clade.isoniazid_causal_mutations.txt --phenotype ./data/mtb_clade.isoniazid_phenotype.phen --burden ./data/mtb_genes.csv --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --output_dir output_dir --output_prefix mtb_clade.isoniazid
 ```
 
 > NOTE: the parameters file (_mtb_clade.subsampling_parameters.txt_) is formatted like the example shown before, but a different range of parameters:
