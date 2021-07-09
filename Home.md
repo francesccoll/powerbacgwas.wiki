@@ -122,7 +122,19 @@ The followin input files are required:
 
 ### Applied to the detection of a streptomycin resistance gene in _Enterococcus faecium_
 
-We will apply the PowerBacGWAS sub-sampling approach to the detection of a streptomycin resistance gene in _Enterococcus faecium_. First, the PySeer script _phylogeny_distance.py_ needs to be run to extract the patristic distances from the phylogeny that PySeer will use to run the Linear Mixed Model (LMM).
+We will apply the PowerBacGWAS sub-sampling approach to the detection of a streptomycin resistance gene in _Enterococcus faecium_.
+
+#### Nextflow commands
+
+The Nextflow command below will run the sub-sampling approach for a pan-genome GWAS in the efm_clade population. Three sub-sampling pipelines are implemented, depending on the type of input variant: _--run_subsampling_vcf_, _--run_subsampling_pangenome_ and _--run_subsampling_burden_ for individual VCF variants, pan-genome and burden testing GWAS, respectively. Note that a phenotype and causal variants files are needed. It is highly recommended to use a specific directory to store temporary GWAS files (_--gwas_tmp_dir_) for each power calculation analysis. The individual steps/scripts packaged in this pipeline are showed in the next section.
+
+```consule
+nextflow run main.nf --outprefix efm_clade.pg --tree efm_clade.tree.nwk --pangenome efm_clade.gene_presence_absence.Rtab --parameters efm_clade.subsampling_parameters.txt --causal_variants efm_clade.streptomycin_causal_loci.txt --phenotype efm_clade.streptomycin_phenotype.phen --run_subsampling_pangenome --num_cores 8 --gwas_tmp_dir tmp/gwas_tmp_efm_clade_pg_sub/
+```
+
+#### Individual commands
+
+First, the PySeer script _phylogeny_distance.py_ needs to be run to extract the patristic distances from the phylogeny that PySeer will use to run the Linear Mixed Model (LMM).
 
 ```console
 python3 ./pyseer/scripts/phylogeny_distance.py --calc-C ./data/efm_clade.tree.annotated.nwk > ./data/efm_clade.tree_distances.csv
@@ -185,7 +197,19 @@ PowerBacGWAS plots like the one above are the final output of the pipeline. They
 
 ### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
 
-We will apply the PowerBacGWAS sub-sampling approach to the detection of _katG_ isoniazid resistance conferring mutation in _Mycobacterium tuberculosis_. As done before, the PySeer script _phylogeny_distance.py_ needs to be run to extract the patristic distances from the phylogeny that PySeer will use to run the Linear Mixed Model (LMM).
+We will apply the PowerBacGWAS sub-sampling approach to the detection of _katG_ isoniazid resistance conferring mutation in _Mycobacterium tuberculosis_. 
+
+#### Nextflow commands
+
+The Nextflow command below will run the sub-sampling approach for a burden GWAS in the mtb_clade population. Note that a phenotype and causal variants files are needed. It is highly recommended to use a specific directory to store temporary GWAS files (_--gwas_tmp_dir_) for each power calculation analysis. See the individual steps/scripts packaged in this pipeline in the next section.
+
+```consule
+nextflow run main.nf --outprefix mtb_clade.var --tree mtb_clade.tree.nwk --vcf mtb_clade.vcf.gz --parameters mtb_clade.subsampling_parameters.txt --causal_variants mtb_clade.isoniazid_causal_mutations.txt --causal_regions mtb_clade.isoniazid_causal_loci.txt --phenotype mtb_clade.isoniazid_phenotype.phen --regions mtb_genes.csv --run_subsampling_burden --num_cores 8 --gwas_tmp_dir tmp/gwas_tmp_mtb_clade_burden_sub/
+```
+
+#### Individual commands
+
+As done before, the PySeer script _phylogeny_distance.py_ needs to be run to extract the patristic distances from the phylogeny that PySeer will use to run the Linear Mixed Model (LMM).
 
 ```console
 python3 ./pyseer/scripts/phylogeny_distance.py --calc-C ./data/mtb_clade.tree.annotated.nwk > ./data/mtb_clade.tree_distances.csv
