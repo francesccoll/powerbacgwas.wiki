@@ -2,6 +2,8 @@
 
 # Usage
 
+## Docker
+
 ## Overview
 Input files, steps and scripts used to implement PowerBacGWAS pipeline:
 ![PowerBacGWAS scripts](https://github.com/francesccoll/powerbacgwas/blob/main/images/pipeline_flowchart.wiki.png)
@@ -17,20 +19,26 @@ These input files need to be pre-processed and re-formatted to make them complia
 
 The dataset _efm_clade_ and associated files will be used to show how data pre-processing scripts are used.
 
-First, the format of the VCF file can be checked using the script _prepare_vcf_file.py_ which will make sure multi-allelic sites are split, variant identifiers (ID VCF field) are included and genotypes (GT VCF field) are converted to haploid format.
+### Nextflow commands
+
+The Nextflow implementation includes a pipeline that packages all data pre-processing steps in a single command. The option _--run_prepare_vcf_ launches the pre-processings steps to prepare the VCF file for downstream analyses; whereas the option _--run_prepare_pangenome_ will do the same for Roary's gene_presence_absence.Rtab file.
+
+```console
+nextflow run main.nf --outprefix efm_clade.var --vcf efm_clade.vcf.gz --run_prepare_vcf --num_cores 8
+```console
+
+### Individual commands
+
+Alternatively to the Nextflow command, each script can be run individually. First, the format of the VCF file can be checked using the script _prepare_vcf_file.py_ which will make sure multi-allelic sites are split, variant identifiers (ID VCF field) are included and genotypes (GT VCF field) are converted to haploid format.
 
 ```console
 python3 ./scripts/prepare_vcf_file.py --input_vcf ./data/efm_clade.vcf.gz --output_vcf ./data/efm_clade.reformatted.vcf
 ```
 
-The internal nodes of the phylogenetic tree need to be annotated, i.e. labelled with unique identifiers, using the script annotate_nodes_newick.pl.
+The internal nodes of the phylogenetic tree need to be annotated, i.e. labelled with unique identifiers, using the script annotate_nodes_newick.py.
 
 ```console
-perl ./scripts/annotate_nodes_newick.pl ./data/efm_clade.tree.nwk node outtree
-```
-
-```console
-mv outtre ./data/efm_clade.tree.annotated.nwk
+python3 ./scripts/annotate_nodes_newick.py --input_tree ./data/efm_clade.tree.nwk --output_tree ./data/efm_clade.tree.annotated.nwk
 ```
 
 Because of the use of PastML tool in the pipeline, VCF and Roary-formatted files need be converted to a CSV file compatible with PastML (https://pastml.pasteur.fr/help) using _vcf_to_pastml_matrix.py_ and _roary_to_pastml_matrix.py_ scripts, respectively.
@@ -40,11 +48,11 @@ python3 ./scripts/vcf_to_pastml_matrix.py --input_vcf ./data/efm_clade.reformatt
 ```
 
 ```console
-gunzip ./data/efm_clade.roary.Rtab.gz
+gunzip ./data/efm_clade.gene_presence_absence.Rtab.gz
 ```
 
 ```console
-python3 ./scripts/roary_to_pastml_matrix.py --gene_presence_absence ./data/efm_clade.roary.Rtab --input_format 2 --output_table ./data/efm_clade.roary.pastml.csv
+python3 ./scripts/roary_to_pastml_matrix.py --gene_presence_absence ./data/efm_clade.gene_presence_absence.Rtab --input_format 2 --output_table ./data/efm_clade.pg.pastml.csv
 ```
 
 Because of the use of PLINK tool in the pipeline, VCF and Roary-formatted files need be converted to PLINK binary PED files (https://www.cog-genomics.org/plink/2.0/input#bed) using the scripts _vcf_to_plink_files.py_ and _roary_to_plink_files.py_. PLINK input-formatted files are needed to run GCTA phenotype simulations.
@@ -54,7 +62,7 @@ python3 ./scripts/vcf_to_plink_files.py --input_vcf ./data/efm_clade.reformatted
 ```
 
 ```console
-python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/efm_clade.roary.Rtab --input_format 2 --output_prefix ./data/efm_clade.roary
+python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/efm_clade.gene_presence_absence.Rtab --input_format 2 --output_prefix ./data/efm_clade.pg
 ```
 
 ## Ancestral state reconstruction
@@ -67,7 +75,7 @@ python3 ./scripts/ancestral_state_reconstruction.py --input_vcf_table ./data/efm
 ```
 
 ```console
-python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table ./data/efm_clade.roary.pastml.csv --input_tree ./data/efm_clade.tree.annotated.nwk --output_table ./data/efm_clade.roary.ancestral.csv --output_steps ./data/efm_clade.roary.ancestral_steps.csv --processes 8
+python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table ./data/efm_clade.pg.pastml.csv --input_tree ./data/efm_clade.tree.annotated.nwk --output_table ./data/efm_clade.pg.ancestral.csv --output_steps ./data/efm_clade.pg.ancestral_steps.csv --processes 8
 ```
 
 > NOTE: ancestral state reconstruction is a computationally expensive step, particularly for VCF files with large numbers of variants. The script _ancestral_state_reconstruction.py_ is expected to run for several hours for large VCF files.
@@ -103,7 +111,7 @@ python3 ./pyseer/scripts/phylogeny_distance.py --calc-C ./data/efm_clade.tree.an
 As streptomycin resistance in _Enterococcus faecium_ is caused by the acquisition of the _ant(6)-Ia/aad(6)_ gene (annotated as _aadE_ in the pan-genome file), the pan-genome branch of the pipeline (i.e. script _prepare_gwas_runs_subsampling_roary.py_) will be used: 
 
 ```console
-python3 ./scripts/prepare_gwas_runs_subsampling_roary.py --roary_table ./data/efm_clade.roary.Rtab --input_format 2 --similarity ./data/efm_clade.tree_distances.csv --parameters_file ./data/efm_clade.subsampling_parameters.txt --causal-loci ./data/efm_clade.streptomycin_causal_loci.txt --phenotype ./data/efm_clade.streptomycin_phenotype.phen --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --output_dir output_dir --output_prefix efm_clade.streptomycin
+python3 ./scripts/prepare_gwas_runs_subsampling_roary.py --roary_table ./data/efm_clade.gene_presence_absence.Rtab --input_format 2 --similarity ./data/efm_clade.tree_distances.csv --parameters_file ./data/efm_clade.subsampling_parameters.txt --causal-loci ./data/efm_clade.streptomycin_causal_loci.txt --phenotype ./data/efm_clade.streptomycin_phenotype.phen --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --output_dir output_dir --output_prefix efm_clade.streptomycin
 ```
 
 > NOTE: the parameters file must be formatted like the example below:
@@ -147,7 +155,7 @@ Rscript ./scripts/plot_gwas_runs_subsampling.R --input_table efm_clade.streptomy
 
 > NOTE: the genome-wide significance threshold is calculated using a Bonferroni correction, dividing the chosen significance level (default 0.05) by the number of independent tests. The number of independent tests (number of unique gene presence/absence patterns) can be calculated using the command below:
 ```console
-cat ./data/efm_clade.roary.Rtab | cut -f2- | sed 1d | sort | uniq | wc -l
+cat ./data/efm_clade.gene_presence_absence.Rtab | cut -f2- | sed 1d | sort | uniq | wc -l
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
@@ -232,11 +240,7 @@ python3 ./scripts/prepare_vcf_file.py --input_vcf ./data/kpn_clade.vcf.gz --outp
 ```
 
 ```console
-perl ./scripts/annotate_nodes_newick.pl ./data/kpn_clade.tree.nwk node outtree
-```
-
-```console
-mv outtre ./data/kpn_clade.tree.annotated.nwk
+python3 ./scripts/annotate_nodes_newick.py --input_tree ./data/kpn_clade.tree.nwk --output_tree ./data/kpn_clade.tree.annotated.nwk
 ```
 
 ```console
@@ -244,11 +248,11 @@ python3 ./scripts/vcf_to_pastml_matrix.py --input_vcf ./data/kpn_clade.reformatt
 ```
 
 ```console
-gunzip ./data/kpn_clade.roary.Rtab.gz
+gunzip ./data/kpn_clade.gene_presence_absence.Rtab.gz
 ```
 
 ```console
-python3 ./scripts/roary_to_pastml_matrix.py --gene_presence_absence ./data/kpn_clade.roary.Rtab --input_format 2 --output_table ./data/kpn_clade.roary.pastml.csv
+python3 ./scripts/roary_to_pastml_matrix.py --gene_presence_absence ./data/kpn_clade.gene_presence_absence.Rtab --input_format 2 --output_table ./data/kpn_clade.pg.pastml.csv
 ```
 
 ```console
@@ -256,7 +260,7 @@ python3 ./scripts/vcf_to_plink_files.py --input_vcf ./data/kpn_clade.reformatted
 ```
 
 ```console
-python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/kpn_clade.roary.Rtab --input_format 2 --output_prefix ./data/kpn_clade.roary
+python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/kpn_clade.gene_presence_absence.Rtab --input_format 2 --output_prefix ./data/kpn_clade.pg
 ```
 
 ### Ancestral state reconstruction
@@ -268,7 +272,7 @@ python3 ./scripts/ancestral_state_reconstruction.py --input_vcf_table ./data/kpn
 ```
 
 ```console
-python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table ./data/kpn_clade.roary.pastml.csv --input_tree ./data/kpn_clade.tree.annotated.nwk --output_table ./data/kpn_clade.roary.ancestral.csv --output_steps ./data/kpn_clade.roary.ancestral_steps.csv --processes 8
+python3 ./scripts/ancestral_state_reconstruction_roary.py --input_pastml_table ./data/kpn_clade.pg.pastml.csv --input_tree ./data/kpn_clade.tree.annotated.nwk --output_table ./data/kpn_clade.pg.ancestral.csv --output_steps ./data/kpn_clade.pg.ancestral_steps.csv --processes 8
 ```
 
 ```console
@@ -396,29 +400,29 @@ PowerBacGWAS also supports power calculations for pan-genome GWAS. The following
 The commands for the _kpn_clade_ dataset would be:
 
 ```console
-python3 ./scripts/prepare_gwas_runs_roary.py --roary_table ./data/kpn_clade.roary.Rtab --input_format 2 --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade.roary --pastml_steps_file ./data/kpn_clade.roary.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade.roary
+python3 ./scripts/prepare_gwas_runs_roary.py --roary_table ./data/kpn_clade.gene_presence_absence.Rtab --input_format 2 --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade.pg --pastml_steps_file ./data/kpn_clade.pg.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade.pg
 ```
 
 ```console
-bash kpn_clade.roary.gwas_runs.sh
+bash kpn_clade.pg.gwas_runs.sh
 ```
 
 ```console
-python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.roary.gwas_runs.csv --variant_type r --output_dir ./output_dir/ --gwas_runs_out_table kpn_clade.roary.gwas_runs.results.csv
+python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.pg.gwas_runs.csv --variant_type r --output_dir ./output_dir/ --gwas_runs_out_table kpn_clade.pg.gwas_runs.results.csv
 ```
 
 ```console
-Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.roary.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 12034 --output_plot kpn_clade.roary.gwas_runs.results.plot.pdf
+Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.pg.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 12034 --output_plot kpn_clade.pg.gwas_runs.results.plot.pdf
 ```
 
 > NOTE: The number of independent tests (number of unique gene presence/absence patterns) can be calculated using the command below:
 ```console
-cat ./data/kpn_clade.roary.Rtab | cut -f2- | sed 1d | sort | uniq | wc -l
+cat ./data/kpn_clade.gene_presence_absence.Rtab | cut -f2- | sed 1d | sort | uniq | wc -l
    12034
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
-![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.roary.gwas_runs.results.plot.png)
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.pg.gwas_runs.results.plot.png)
 
 
 
