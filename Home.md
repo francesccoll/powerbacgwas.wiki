@@ -2,8 +2,6 @@
 
 # Usage
 
-## Docker
-
 ## Overview
 Input files, steps and scripts used to implement PowerBacGWAS pipeline:
 ![PowerBacGWAS scripts](https://github.com/francesccoll/powerbacgwas/blob/main/images/pipeline_flowchart.wiki.png)
@@ -279,6 +277,18 @@ We will use the dataset _kpn_clade_ (a collection of 1,193 _Klebsiella pneumonia
 
 As done for the sub-sampling approach, input files (a multi-sample VCF file, a Roary-formatted pan-genome CSV file and a phylogenetic tree in Newick format) must be pre-processed and prepared beforehand (See the section [Data pre-processing steps](https://github.com/francesccoll/powerbacgwas/wiki#data-pre-processing-steps) for details). See commands for the dataset _kpn_clade_ below:
 
+#### Nextflow commands
+
+```console
+nextflow run main.nf --outprefix kpn_clade.var --vcf kpn_clade.vcf.gz --run_prepare_vcf --num_cores 8
+```
+
+```console
+nextflow run main.nf --outprefix kpn_clade.pg --tree kpn_clade.tree.nwk --run_prepare_pangenome --pangenome kpn_clade.gene_presence_absence.Rtab --num_cores 8
+```
+
+#### Individual commands
+
 ```console
 python3 ./scripts/prepare_vcf_file.py --input_vcf ./data/kpn_clade.vcf.gz --output_vcf ./data/kpn_clade.reformatted.vcf
 ```
@@ -310,6 +320,22 @@ python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/kpn_cla
 ### Ancestral state reconstruction
 
 See the section [Ancestral state reconstruction](https://github.com/francesccoll/powerbacgwas/wiki#ancestral-state-reconstruction) for details). See commands for the dataset _kpn_clade_ below:
+
+#### Nextflow commands
+
+```console
+nextflow run main.nf --outprefix kpn_clade.var --tree kpn_clade.tree.nwk --run_vcf_ast --num_cores 8
+```
+
+```console
+nextflow run main.nf --outprefix kpn_clade.pg --tree kpn_clade.tree.nwk --run_pangenome_ast --num_cores 8
+```
+
+```console
+nextflow run main.nf --outprefix kpn_clade.var --tree kpn_clade.tree.nwk --regions kpn_genes.csv --run_vcf_regions_ast
+```
+
+#### Individual commands
 
 ```console
 python3 ./scripts/ancestral_state_reconstruction.py --input_vcf_table ./data/kpn_clade.vcf.pastml.csv --input_tree ./data/kpn_clade.tree.annotated.nwk --output_table ./data/kpn_clade.vcf.ancestral.csv --output_steps ./data/kpn_clade.vcf.ancestral_steps.csv --processes 8
@@ -364,10 +390,18 @@ simulation_repetitions: 5
 
 > The units of effect_size must be specified as odds ratio (where 0 to 1 indicate negative association, 1 no association, and > 1 positive association). When GCTA is used, they will be converted to beta units where beta=log(OR)
 
+#### Nextflow command
+
+```consule
+nextflow run main.nf --outprefix kpn_clade.var --tree kpn_clade.tree.nwk --vcf kpn_clade.vcf.gz --parameters kpn_clade.parameters.binary.efs.txt --run_phensim_vcf --num_cores 8 --gwas_tmp_dir tmp/gwas_tmp_kpn_clade_var_efs/
+```
+
+#### Individual commands
+
 The wrapper script _prepare_gwas_runs.py_ will reads a VCF file and randomly sample the chosen number of causal variants that meet the indicated combinations allele frequency and homoplasy level. The script outputs the list of variant IDs along with their chosen effect size in a GCTA-compliant format. The number of times this variant sampling step is repeated can be chosen in the parameters file (_sampling_repetitions_). The number of times phenotypes are simulated from sampled variants can also be chosen (_simulation_repetitions_). The output of the phenotype simulation step is a Pyseer-compliant phenotype file for each parameter combination. Finally, the wrapper script _prepare_gwas_runs.py_ will output a bash script with as many GWAS runs, and a CSV file with as many lines, as parameter combinations.
 
 ```console
-python3 ./scripts/prepare_gwas_runs.py --input_vcf ./data/kpn_clade.reformatted.vcf --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade --pastml_steps_file ./data/kpn_clade.vcf.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade
+python3 ./scripts/prepare_gwas_runs.py --input_vcf ./data/kpn_clade.reformatted.vcf --parameters_file ./data/kpn_clade.parameters.binary.efs.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade --pastml_steps_file ./data/kpn_clade.vcf.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade
 ```
 
 > NOTE: the option _--job_submission_command_ in _prepare_gwas_runs.py_ allows you to include a job submission command (e.g. 'bsub -q normal -J job_id -o job_id.out -e job_id.err') in _.gwas_runs.sh_ bash script to submit each GWAS run as a seperate job. Using the string 'job_id' in this argument (as shown in the example) will assign a unique identifier (combination_id) to each job.
@@ -387,7 +421,7 @@ python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.gwas_runs.
 And finally, plot the results:
 
 ```console
-Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 6526 --output_plot kpn_clade.gwas_runs.results.plot.pdf
+Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.binary.efs.txt --plot_type 1 -v 6526 --output_plot kpn_clade.gwas_runs.results.plot.pdf
 ```
 
 > NOTE: the genome-wide significance threshold is calculated using a Bonferroni correction, dividing the chosen significance level (default 0.05) by the number of independent tests. The number of independent tests (number of unique allele patterns) can be calculated using the command below:
@@ -413,8 +447,16 @@ The following input files are needed:
 
 The commands for the _kpn_clade_ dataset would be:
 
+#### Nextflow command
+
+```consule
+nextflow run main.nf --outprefix kpn_clade.var --tree kpn_clade.tree.nwk --vcf kpn_clade.vcf.gz --parameters kpn_clade.parameters.binary.efs.txt --regions kpn_genes.csv --run_phensim_burden --num_cores 8 --gwas_tmp_dir tmp/gwas_tmp_kpn_clade_burden_efs/
+```
+
+#### Individual commands
+
 ```console
-python3 ./scripts/prepare_gwas_runs.py --input_vcf ./data/kpn_clade.reformatted.vcf --burden ./data/kpn_genes.csv --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade --pastml_steps_file ./data/kpn_clade.vcf.genes.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade.burden
+python3 ./scripts/prepare_gwas_runs.py --input_vcf ./data/kpn_clade.reformatted.vcf --burden ./data/kpn_genes.csv --parameters_file ./data/kpn_clade.parameters.binary.efs.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade --pastml_steps_file ./data/kpn_clade.vcf.genes.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade.burden
 ```
 
 ```console
@@ -426,7 +468,7 @@ python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.burden.gwa
 ```
 
 ```console
-Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.burden.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 5404 --output_plot kpn_clade.burden.gwas_runs.results.plot.pdf
+Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.burden.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.binary.efs.txt --plot_type 1 -v 5404 --output_plot kpn_clade.burden.gwas_runs.results.plot.pdf
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
@@ -443,8 +485,16 @@ PowerBacGWAS also supports power calculations for pan-genome GWAS. The following
 
 The commands for the _kpn_clade_ dataset would be:
 
+#### Nextflow command
+
+```consule
+nextflow run main.nf --outprefix kpn_clade.pg --tree kpn_clade.tree.nwk --pangenome kpn_clade.gene_presence_absence.Rtab --parameters kpn_clade.parameters.binary.efs.txt --run_phensim_pangenome --num_cores 8 --gwas_tmp_dir tmp/gwas_tmp_kpn_clade_pg_efs/
+```
+
+#### Individual commands
+
 ```console
-python3 ./scripts/prepare_gwas_runs_roary.py --roary_table ./data/kpn_clade.gene_presence_absence.Rtab --input_format 2 --parameters_file ./data/kpn_clade.parameters.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade.pg --pastml_steps_file ./data/kpn_clade.pg.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade.pg
+python3 ./scripts/prepare_gwas_runs_roary.py --roary_table ./data/kpn_clade.gene_presence_absence.Rtab --input_format 2 --parameters_file ./data/kpn_clade.parameters.binary.efs.txt --code_directory ./scripts/ --pyseer_path ./pyseer/pyseer-runner.py --similarity ./data/kpn_clade.tree_distances.csv --plink_prefix ./data/kpn_clade.pg --pastml_steps_file ./data/kpn_clade.pg.ancestral_steps.csv --output_dir output_dir --output_prefix kpn_clade.pg
 ```
 
 ```console
@@ -456,7 +506,7 @@ python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table kpn_clade.pg.gwas_ru
 ```
 
 ```console
-Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.pg.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.txt --plot_type 1 -v 12034 --output_plot kpn_clade.pg.gwas_runs.results.plot.pdf
+Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.pg.gwas_runs.results.csv --parameters_file ./data/kpn_clade.parameters.binary.efs.txt --plot_type 1 -v 12034 --output_plot kpn_clade.pg.gwas_runs.results.plot.pdf
 ```
 
 > NOTE: The number of independent tests (number of unique gene presence/absence patterns) can be calculated using the command below:
