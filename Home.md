@@ -24,8 +24,12 @@ The dataset _efm_clade_ and associated files will be used to show how data pre-p
 The Nextflow implementation includes a pipeline that packages all data pre-processing steps in a single command. The option _--run_prepare_vcf_ launches the pre-processings steps to prepare the VCF file for downstream analyses; whereas the option _--run_prepare_pangenome_ will do the same for Roary's gene_presence_absence.Rtab file.
 
 ```console
-nextflow run main.nf --outprefix efm_clade.var --vcf efm_clade.vcf.gz --run_prepare_vcf --num_cores 8
+nextflow run main.nf --vcf efm_clade.vcf.gz --outprefix efm_clade.var --run_prepare_vcf --num_cores 8
+```
+
 ```console
+nextflow run main.nf --pangenome efm_clade.gene_presence_absence.Rtab --outprefix efm_clade.pg --run_prepare_pangenome --num_cores 8
+```
 
 ### Individual commands
 
