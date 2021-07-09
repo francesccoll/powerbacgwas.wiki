@@ -72,6 +72,22 @@ python3 ./scripts/roary_to_plink_files.py --gene_presence_absence ./data/efm_cla
 ## Ancestral state reconstruction
 One of the goals of the pipeline is to assess the power of detecting causal variants depending on their degree of homoplasy. Thus, the ancestral state of variants need to be reconstructed to count how many times they arose in the phylogeny. PowerBacGWAS uses PastML to infer the ancestral characters of VCF variants and genes using maximum parsimony. Because ancestral state reconstruction is computationally expensive but, at the same time it is applied independently to each variant, we sliced input variant files to parallelize this process using multi-processing.
 
+### Nextflow commands
+
+The Nextflow implementation includes a pipeline to perform ancestral state reconstruction from a VCF (_--run_vcf_ast_, to be run after _--run_prepare_vcf_), a pan-genome file (_--run_pangenome_ast_, to be run after _--run_prepare_pangenome_) or to count homoplasies on regions (_--run_vcf_regions_ast_, to be run after _--run_prepare_vcf_ and _--run_vcf_ast_).
+
+```console
+nextflow run main.nf --outprefix efm_clade.var --tree efm_clade.tree.nwk --run_vcf_ast --num_cores 8
+```
+```console
+nextflow run main.nf --outprefix efm_clade.pg --tree efm_clade.tree.nwk --run_pangenome_ast --num_cores 8
+```
+```console
+nextflow run main.nf --outprefix efm_clade.var --tree efm_clade.tree.nwk --regions efm_genes.csv --run_vcf_regions_ast --num_cores 8
+```
+
+### Individual commands
+
 The wrapper scripts _ancestral_state_reconstruction.py_ and _ancestral_state_reconstruction_roary.py_ implement this step for VCF and Roary files, respectively.
 
 ```console
