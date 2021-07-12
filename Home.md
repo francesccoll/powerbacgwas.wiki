@@ -8,10 +8,10 @@ Input files, steps and scripts used to implement PowerBacGWAS pipeline:
 
 
 ## Data pre-processing steps
-Three input files are needed to run the PowerBacGWAS pipeline:
-* a multi-sample VCF file
-* a Roary-formatted pan-genome CSV file
+The following input files are needed to run the PowerBacGWAS pipeline:
 * a phylogenetic tree in Newick format
+* a multi-sample VCF file or a Roary-formatted pan-genome CSV file
+
 
 These input files need to be pre-processed and re-formatted to make them compliant with PowerBacGWAS scripts.
 
