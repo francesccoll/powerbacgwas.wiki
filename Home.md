@@ -204,7 +204,7 @@ The Nextflow command below will run the sub-sampling approach for a burden GWAS 
 ```consule
 nextflow run main.nf --outprefix mtb_clade.var --tree mtb_clade.tree.nwk --vcf mtb_clade.vcf.gz --parameters mtb_clade.subsampling_parameters.txt --causal_variants mtb_clade.isoniazid_causal_mutations.txt --causal_regions mtb_clade.isoniazid_causal_loci.txt --phenotype mtb_clade.isoniazid_phenotype.phen --regions mtb_genes.csv --run_subsampling_burden --num_cores 8 --gwas_tmp_dir tmp/gwas_tmp_mtb_clade_burden_sub/
 ```
-> NOTE: Burden tests are performed as implemented by PySeer, regardless of the annotation of VCF alleles (that is, their predicted functional effect). It is often recommended to group variants with the same predicted functional effect (e.g. loss of function mutations within a gene). In this case, you will need to filter the input VCF file as explained in [Pyseer’s manual] (https://pyseer.readthedocs.io/en/master/usage.html#rare-variants).
+> NOTE: Burden tests are performed as implemented by PySeer, regardless of the annotation of VCF alleles (that is, their predicted functional effect). It is often recommended to group variants with the same predicted functional effect (e.g. loss of function mutations within a gene). In this case, you will need to filter the input VCF file as explained in [PySeer’s manual](https://pyseer.readthedocs.io/en/master/usage.html#rare-variants).
 
 #### Individual commands
 
