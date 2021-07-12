@@ -402,6 +402,8 @@ simulation_repetitions: 5
 
 > The units of effect_size must be specified as odds ratio (where 0 to 1 indicate negative association, 1 no association, and > 1 positive association). When GCTA is used, they will be converted to beta units where beta=log(OR)
 
+> Although a variable named _number_causal_variants_ is included in the parameters file, the pipeline does not currently support power calculations for bacterial phenotypes involving multiple loci. This variable must be set to 1 as shown here.
+
 #### Nextflow command
 
 ```consule
