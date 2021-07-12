@@ -193,7 +193,7 @@ The resulting PowerBacGWAS plot can be seen below:
 PowerBacGWAS plots like the one above are the final output of the pipeline. They show the sample sizes required to detect causal genes of different frequencies and effect sizes. The y-axis shows the -log10 of the p-value of causal genes (as in Manhattan plots), adjusted for population structure. The black and dotted horizontal line shows the Bonferroni-corrected genome-wide significance threshold. Sample sizes are represented in the x-axis. Data points represent the average p-value across replicates (_simulation_repetitions_). The colour of lines denotes different allele frequencies whereas point shapes effect sizes in odds ratio units. A combination of allele frequency and effect size is considered powered enough to detect a causal variant if the strength of association of such variant is above the genome-wide significance threshold.
 
 
-### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_
+### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_ (burden testing)
 
 We will apply the PowerBacGWAS sub-sampling approach to the detection of _katG_ isoniazid resistance conferring mutation in _Mycobacterium tuberculosis_. 
 
@@ -266,6 +266,17 @@ wc -l ./data/mtb_genes.csv
 The resulting PowerBacGWAS plot can be seen below:
 ![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/mtb_clade.isoniazid.gwas_runs.results.plot.png)
 
+### Applied to the detection of an isoniazid resistance mutation in _Mycobacterium tuberculosis_ (VCF GWAS)
+
+We will apply the PowerBacGWAS sub-sampling approach to the detection of a single _katG_ isoniazid resistance conferring mutation in _Mycobacterium tuberculosis_. 
+
+#### Nextflow commands
+
+The Nextflow command below will run the sub-sampling approach for a VCF GWAS in the mtb_clade population. Note that a phenotype and causal variants files are needed. It is highly recommended to use a specific directory to store temporary GWAS files (_--gwas_tmp_dir_) for each power calculation analysis.
+
+```consule
+nextflow run main.nf --outprefix mtb_clade.var --tree mtb_clade.tree.nwk --vcf mtb_clade.vcf.gz --parameters mtb_clade.subsampling_parameters.txt --causal_variants mtb_clade.isoniazid_causal_mutation.txt --phenotype mtb_clade.isoniazid_phenotype.phen --run_subsampling_vcf --num_cores 8 --gwas_tmp_dir tmp/gwas_tmp_mtb_clade_vcf_sub/
+```
 
 ## Running power calculations: phenotype simulation approach
 
