@@ -254,14 +254,14 @@ python3 ./scripts/process_gwas_runs.py --gwas_runs_in_table mtb_clade.isoniazid.
 ```
 
 ```console
-Rscript ./scripts/plot_gwas_runs_subsampling.R --input_table mtb_clade.isoniazid.gwas_runs.results.csv --parameters_file ./data/mtb_clade.subsampling_parameters.txt --variants_tested 3978 --significance_level 0.05 --output_plot mtb_clade.isoniazid.gwas_runs.results.plot.pdf
+Rscript ./scripts/plot_gwas_runs_subsampling.R --input_table mtb_clade.isoniazid.gwas_runs.results.csv --parameters_file ./data/mtb_clade.subsampling_parameters.txt --variants_tested 1958 --significance_level 0.05 --output_plot mtb_clade.isoniazid.gwas_runs.results.plot.pdf
 ```
 
-> NOTE: The number of independent tests, used to calculate the Bonferroni corrected genome-wide significance threshold, used here is the total number of genes in the regions file (mtb_genes.csv)
+> NOTE: NOTE: The number of independent tests (number of unique gene presence/absence patterns), used to calculate the Bonferroni corrected genome-wide significance threshold, can be calculated using the command below: 
 
 ```console
-wc -l ./data/mtb_genes.csv
-    3978 ./data/mtb_genes.csv
+cat ./data/mtb_clade.gene_presence_absence.Rtab | cut -f2- | sed 1d | sort | uniq | wc -l
+    1958
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
