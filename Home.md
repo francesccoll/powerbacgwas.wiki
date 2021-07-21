@@ -265,7 +265,7 @@ cat ./data/mtb_clade.gene_presence_absence.Rtab | cut -f2- | sed 1d | sort | uni
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
-![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/mtb_clade.isoniazid.gwas_runs.results.plot.png)
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/mtb_clade.var.subsampling.wiki.power.png)
 
 ### Applied to the detection of an isoniazid resistance mutation in _Mycobacterium tuberculosis_ (VCF GWAS)
 
@@ -445,7 +445,7 @@ bcftools query -f '[%GT]\n' ./data/kpn_clade.reformatted.vcf | sort | uniq | wc 
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
-![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.gwas_runs.results.plot.png)
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.var.phensim.plot_type1.efs.power.png)
 
 ### Burden testing GWAS
 
@@ -530,7 +530,7 @@ cat ./data/kpn_clade.gene_presence_absence.Rtab | cut -f2- | sed 1d | sort | uni
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
-![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.pg.gwas_runs.results.plot.png)
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.pg.phensim.plot_type1.efs.power.png)
 
 
 
