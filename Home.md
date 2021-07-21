@@ -112,7 +112,7 @@ python3 ./scripts/calculate_changes_per_region.py --pastml_output_table ./data/e
 
 The sub-sampling approach uses a known genotype-phenotype relationship to conduct power calculations and is implemented for binary phenotypes. The scripts _prepare_gwas_runs_subsampling.py_ and _prepare_gwas_runs_subsampling_roary.py_ implement this approach for VCF variants and the pan-genome, respectively. 
 
-The followin input files are required:
+The following input files are required:
 * A variant file (VCF or pan-genome)
 * A file with causal variants (a GCTA-formatted file with a list of variants IDs)
 * A Pyseer-formatted phenotype file, where the variants in the causal variants file are known to determine the trait in the phenotype file.
@@ -147,7 +147,7 @@ python3 ./scripts/prepare_gwas_runs_subsampling_roary.py --roary_table ./data/ef
 > NOTE: the parameters file must be formatted like the example below:
 
 ```text
-allele_frequency: 0.01,0.025,0.05,0.10,0.20,0.25
+allele_frequency: 0.01,0.025,0.05,0.10,0.25
 sample_size: 100,200,300,400,500,600,700
 case_control_ratio: 0.5
 effect_size: 1.5,5,10,100
@@ -189,8 +189,8 @@ cat ./data/efm_clade.gene_presence_absence.Rtab | cut -f2- | sed 1d | sort | uni
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
-![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/efm_clade.streptomycin.gwas_runs.results.plot.png)
-PowerBacGWAS plots like the one above are the final output of the pipeline. They show the sample sizes required to detect causal genes of different frequencies and effect sizes. The y-axis shows the -log10 of the p-value of causal genes (as in Manhattan plots), adjusted for population structure. The black and dotted horizontal line shows the Bonferroni-corrected genome-wide significance threshold. Sample sizes are represented in the x-axis. Data points represent the average p-value across replicates (_simulation_repetitions_). The colour of lines denotes different allele frequencies whereas point shapes effect sizes in odds ratio units. A combination of allele frequency and effect size is considered powered enough to detect a causal variant if the strength of association of such variant is above the genome-wide significance threshold.
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/efm_clade.pg.subsampling.wiki.power.png)
+PowerBacGWAS plots like the one above are the final output of the pipeline. They show the sample sizes required to detect causal genes of different frequencies and effect sizes. The y-axis shows the power, calculated as the proportion of GWAS replicates in which the causal gene is above the Bonferroni-corrected genome-wide significance threshold. The black and dotted horizontal line marks 80% power. Sample sizes are represented in the x-axis. The colour of lines denotes different allele frequencies whereas point shapes represent different effect sizes (in odds ratio units).
 
 
 ### Applied to the detection of an isoniazid resistance gene in _Mycobacterium tuberculosis_ (burden testing)
