@@ -486,7 +486,7 @@ Rscript ./scripts/plot_gwas_runs.R --input_table kpn_clade.burden.gwas_runs.resu
 ```
 
 The resulting PowerBacGWAS plot can be seen below:
-![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.burden.gwas_runs.results.plot.png)
+![PowerBacGWAS plot](https://github.com/francesccoll/powerbacgwas/blob/main/images/kpn_clade.plot.burden.v2.1.png)
 
 ### Pan-genome GWAS
 
