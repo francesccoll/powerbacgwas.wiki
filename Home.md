@@ -402,11 +402,11 @@ simulation_repetitions: 5
 
 > Some parameters are indicated with ranges (defined from parameter_from to parameter_to) as it is more likely to find variants (e.g. SNPs) whose parameter values fall within a range (e.g. allele frequency) than having a specific value.
 
-> The pipeline allows to vary the effect sizes of causal variants or their heritability, but not both. If multiple values of effect_size_from/effect_size_to and heritability are used, the script prepare_gwas_runs.py will exit with an error.
+> The pipeline allows to vary the effect sizes of causal variants or their heritability, but not both. If multiple values of effect_size and heritability are used, the script prepare_gwas_runs.py will exit with an error.
 
 > The units of effect_size must be specified as odds ratio (where 0 to 1 indicate negative association, 1 no association, and > 1 positive association) when simulating a binary phenotype, or in beta units when simulating a quantitative phenotype.
 
-> Although a variable named _number_causal_variants_ is included in the parameters file, the pipeline does not currently support power calculations for bacterial phenotypes involving multiple loci. This variable must be set to 1 as shown here.
+> Although a variable named _number_causal_variants_ is included in the parameters file, the pipeline does not currently support power calculations for phenotypes caused by multiple loci. This variable must be set to 1 as shown here.
 
 #### Nextflow command
 
