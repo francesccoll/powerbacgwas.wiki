@@ -6,6 +6,9 @@
 Input files, steps and scripts used to implement PowerBacGWAS pipeline:
 ![PowerBacGWAS scripts](https://github.com/francesccoll/powerbacgwas/blob/main/images/pipeline_flowchart.wiki.png)
 
+## Computation time
+
+If you have access to an LSF cluster, we recommend to run PowerBacGWAS Nextflow pipeline with the LSF executor for faster running times, wherein each process is submitted as a separate job by using the bsub command. This execution mode can be selected by adding the option ‘-profile lsf’ to the Nextflow command. You may need to edit the configuration file (nextflow.config) to create a new profile matching your system’s cluster configuration, see Nextflow’s [configuration](https://www.nextflow.io/docs/latest/config.html) and [executor](https://www.nextflow.io/docs/latest/executor.html) for information on how to do this.
 
 ## Data pre-processing steps
 The following input files are needed to run the PowerBacGWAS pipeline:
